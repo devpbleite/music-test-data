@@ -1,87 +1,50 @@
-# Music Test — SQL Challenge
+# 🎵 Music Test - Análise SQL e Engenharia de Dados
 
-Projeto desenvolvido como parte de um processo seletivo para uma vaga de Engenharia de Dados.
+## 📖 Sobre o Projeto
+Este projeto foi desenvolvido como parte de um desafio técnico para tratar dados musicais. O objetivo central é demonstrar a ingestão, limpeza, modelagem e análise de uma base de dados musical contendo milhares de faixas, utilizando as melhores práticas de banco de dados relacional.
 
-O objetivo é simples: receber uma base de dados musical, tratá-la, organizá-la dentro de um banco PostgreSQL e responder perguntas analíticas com SQL.
+A solução projetada engloba todo o ciclo do dado: desde tratamento prévio de inconsistências do arquivo bruto, até a arquitetura de tabelas normalizadas e consultas analíticas avançadas no banco de dados.
 
----
+## 🏗️ Arquitetura e Stack de Tecnologias
+A pipeline de processamento e a modelagem utilizaram as seguintes tecnologias:
+- **Python & Pandas:** Extração, verificação e limpeza dos dados originais corrompidos/desformatados antes da carga.
+- **PostgreSQL:** Banco de dados relacional e escalável escolhido para a modelagem física e relacional dos dados.
+- **SQL:** Criação das estruturas tabulares e construção das queries de análise de resposta .
 
-## O que foi feito
-
-A base fornecida continha cerca de 2.000 músicas com informações de artista, gênero, ano, streams e outras métricas. O trabalho envolveu:
-
-1. **Limpeza dos dados** com Python antes de qualquer coisa — o arquivo original tinha problemas de formatação que precisaram ser corrigidos
-2. **Modelagem no banco** separando os dados em tabelas organizadas
-3. **Consultas SQL** respondendo as perguntas do desafio
-
----
-
-## Estrutura do projeto
-
-```
-music_test/
-├── data/
-│   ├── Music_Test.csv           # Base original
-│   └── Music_Test_clean.csv     # Base após limpeza
-├── sql/
-│   ├── 01_create_staging.sql    # Cria a tabela que recebe o arquivo bruto
-│   ├── 02_create_dimensions.sql # Cria as tabelas organizadas
-│   ├── 03_import_data.sql       # Carrega os dados no banco
-│   └── 04_queries.sql           # Consultas do desafio
-├── clean_data.py                # Script de limpeza da base
-└── README.md
-```
+### Modelagem Dimensional aplicada
+Para evitar redundância de dados e otimizar as consultas analíticas, a base bruta foi separada e normalizada em um modelo padronizado:
+- **Fato:** `fact_streams` (Métricas de reprodução, referenciando diretamente os IDs dimensionais).
+- **Dimensões:** `dim_artist` (Cadastro único de artistas) e `dim_genre` (Cadastro único de gêneros).
 
 ---
 
-## Tecnologias
+## 🎯 Solução Analítica e Atendimento aos Requisitos
+Todos os desafios propostos no Business Case foram técnica e perfeitamente solucionados dentro dos scripts SQL (`04_queries.sql`):
 
-- Python + Pandas — limpeza dos dados
-- PostgreSQL — banco de dados
-- VSCode + SQLTools — execução dos scripts
+1. **Importe o arquivo para o SQL:** Solucionado com a criação de uma tabela bruta (`01_create_staging.sql`) e ingestão otimizada nativa (`03_import_data.sql`).
+2. **Crie tabelas dimensão a partir desse arquivo:** Estrutura relacional baseada em chaves primárias e estrangeiras criadas com sucesso (`02_create_dimensions.sql`).
+3. **Total de streams por gênero (Q3):** Query de agregação gerando a listagem completa de volumetria.
+4. **Média de streams por gênero (Q4):** Query analítica apontando o desempenho médio dos ritmos.
+5. **Total de streams por artista em cada ano (Q5):** Agrupamento temporal multidimensional cruzando quem cantou e quando.
+6. **Realize uma consulta anonimizando artista e gênero (Q6):** Junção da base unificada mascarando informações sensíveis e expondo apenas as chaves identificadoras (IDs).
 
 ---
 
-## Como rodar
+## 🚀 Como Executar o Projeto Localmente
 
-**1. Limpar a base**
-
+**1. Preparação e Limpeza da Base Bruta**
+Antes de inserir no banco, execute a rotina de limpeza desenvolvida em Python para tratar e higienizar o documento original `.csv`:
 ```bash
-python3 clean_data.py
+python clean_data.py
 ```
+*(As inconsistências serão eliminadas, gerando o arquivo tratado `Music_Test_clean.csv` na estrutura de pastas local)*.
 
-**2. Executar os scripts SQL em ordem**
+**2. Fluxo Estrutural e Arquivos SQL**
+Em uma IDE compatível (recomenda-se *SQLTools* nativo do VSCode) conectada ao banco isolado PostgreSQL (`musicdb`), execute obrigatoriamente nesta ordem:
 
-No VSCode com a extensão SQLTools conectada ao banco `musicdb`:
+- `01_create_staging.sql`
+- `02_create_dimensions.sql`
+- `03_import_data.sql`
+- `04_queries.sql`
 
-```
-01_create_staging.sql
-02_create_dimensions.sql
-03_import_data.sql
-04_queries.sql
-```
-
-> Antes de rodar o `03_import_data.sql`, ajuste o caminho do arquivo CSV na linha do `COPY` para o caminho correto na sua máquina.
-
----
-
-## Modelagem
-
-Os dados foram separados em três tabelas:
-
-- **`dim_artist`** — lista de artistas únicos com um ID para cada um
-- **`dim_genre`** — lista de gêneros únicos com um ID para cada um
-- **`fact_streams`** — tabela principal com todas as métricas, referenciando artista e gênero pelos IDs
-
-Essa separação é uma prática comum em projetos de dados — evita repetição de informação e facilita consultas e análises.
-
----
-
-## Consultas respondidas
-
-| #   | Pergunta                                          |
-| --- | ------------------------------------------------- |
-| Q3  | Total de streams por gênero                       |
-| Q4  | Média de streams por gênero                       |
-| Q5  | Total de streams por artista em cada ano          |
-| Q6  | Tabela completa com artista e gênero anonimizados |
+> **⚠️ IMPORTANTE:** Antes de executar passo final de ingestão (`03_import_data.sql`), lembre-se de consultar e alterar a linha do comando `COPY`, apontando corretamente o caminho absouto de origem onde foi salvo o `Music_Test_clean.csv` na sua infraestrutura/máquina.
