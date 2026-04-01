@@ -1,4 +1,4 @@
-# 🎵 Music Test - Análise SQL e Engenharia de Dados
+# 🎵 Music Test - Análise e Engenharia de Dados
 
 ## 📖 Sobre o Projeto
 Este projeto foi desenvolvido como parte de um desafio técnico para tratar dados musicais. O objetivo central é demonstrar a ingestão, limpeza, modelagem e análise de uma base de dados musical contendo milhares de faixas, utilizando as melhores práticas de banco de dados relacional.
